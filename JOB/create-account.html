@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RSTK Pro - Create Account</title>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #ffe4e6 url('https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1470&q=80') no-repeat center center fixed;
+      background-size: cover;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      color: #900c3f;
+      font-size: 16px;
+    }
+
+    .register-container {
+      background: #fff7fbcc;
+      padding: 2rem 3rem;
+      border-radius: 10px;
+      box-shadow: 0 0 15px #d38cae88;
+      width: 350px;
+      max-width: 95vw;
+      text-align: center;
+    }
+
+    h2 {
+      margin-bottom: 1.5rem;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="password"] {
+      width: 100%;
+      padding: 0.8rem;
+      margin: 0.5rem 0 1rem 0;
+      border-radius: 5px;
+      border: 1px solid #d38cae;
+      font-size: 1rem;
+    }
+
+    button {
+      background-color: #900c3f;
+      border: none;
+      color: white;
+      padding: 0.8rem 1.5rem;
+      border-radius: 5px;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      font-size: 1.1rem;
+    }
+
+    button:hover {
+      background-color: #5a0316;
+    }
+
+    p {
+      margin-top: 1rem;
+    }
+
+    a {
+      color: #900c3f;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+  </style>
+
+  <!-- EmailJS SDK -->
+<script src="https://cdn.emailjs.com/sdk/3.2.0/email.min.js"></script>
+</head>
+
+<body>
+  <div class="register-container">
+    <h2>Create Your Account</h2>
+    <form id="registerForm">
+      <input type="text" id="name" placeholder="Full Name" required />
+      <input type="email" id="email" placeholder="Email" required />
+      <input type="password" id="password" placeholder="Password" required minlength="6" />
+      <button type="submit">Register</button>
+    </form>
+    <p>Already have an account? <a href="login.html">Login</a></p>
+  </div>
+
+  <script>
+    emailjs.init('e4Ud432nvBUpZ7O8t'); // your public key
+
+    document.getElementById('registerForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+
+      if (name === "" || email === "" || password === "") {
+        alert("Please fill all the fields.");
+        return;
+      }
+
+      const templateParams = {
+        user_name: name,
+        user_email: email,
+      };
+
+      // Send email confirmation
+      emailjs.send('service_ujues58', 'template_iv54gho', templateParams)
+        .then(() => {
+          alert("Registered successfully! 🎉\nA confirmation email has been sent.");
+          window.location.href = 'login.html';
+        }, (error) => {
+          console.error('FAILED...', error);
+          alert("Registered successfully! 🎉 (But email could not be sent right now.)");
+          window.location.href = 'login.html';
+        });
+    });
+  </script>
+</body>
+
+</html>

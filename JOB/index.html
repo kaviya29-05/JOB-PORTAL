@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RSTK Pro - Job Portal</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins&display=swap');
+
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: #ffe4e6 url('images/jobs.jpg') no-repeat center center fixed;
+      background-size: cover;
+      color: #333;
+    }
+
+    header {
+      background-color: #f8bfc7cc;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    header h1 {
+      color: #900c3f;
+      font-weight: 700;
+      font-size: 1.8rem;
+      margin: 0;
+    }
+
+    nav a {
+      margin-left: 1rem;
+      color: #900c3f;
+      text-decoration: none;
+      font-weight: 600;
+      transition: color 0.3s ease;
+    }
+
+    nav a:hover {
+      color: #5a0316;
+    }
+
+    main {
+      max-width: 1000px;
+      margin: 2rem auto;
+      background: #fff7fbcc;
+      padding: 2rem;
+      border-radius: 10px;
+      box-shadow: 0 0 15px #d38cae88;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .filters select {
+      padding: 0.6rem 1rem;
+      font-size: 1rem;
+      border-radius: 5px;
+      border: 1px solid #d38cae;
+      flex: 1;
+      min-width: 140px;
+    }
+
+    .job-listing {
+      display: grid;
+      gap: 1.5rem;
+    }
+
+    .job-card {
+      background: white;
+      border-radius: 10px;
+      padding: 1.5rem;
+      box-shadow: 0 3px 10px #d38cae66;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .job-info {
+      max-width: 70%;
+    }
+
+    .job-info h3 {
+      margin: 0 0 0.5rem 0;
+      color: #900c3f;
+    }
+
+    .job-info p {
+      margin: 0.2rem 0;
+      font-weight: 500;
+    }
+
+    .apply-btn {
+      background-color: #900c3f;
+      border: none;
+      color: white;
+      padding: 0.8rem 1.5rem;
+      border-radius: 5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    .apply-btn:hover {
+      background-color: #5a0316;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1rem;
+      margin-top: 2rem;
+      color: #900c3fcc;
+      font-weight: 600;
+    }
+
+    @media (max-width: 600px) {
+      .job-info {
+        max-width: 100%;
+        margin-bottom: 1rem;
+      }
+    }
+  </style>
+
+ <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script>
+  (function () {
+    emailjs.init({
+      publicKey: "UIUm-Tth2pzqCh36O"   // ✅ Your public key
+    });
+  })();
+</script>
+
+</head>
+<body>
+  <header>
+    <h1>RSTK Pro</h1>
+    <nav>
+      <a href="index.html">Jobs</a>
+      <a href="login.html">Login</a>
+      <a href="create-account.html">Create Account</a>
+      <a href="ai-features.html">AI Features</a>
+      <a href="announcements.html">Hiring Announcements</a>
+    </nav>
+  </header>
+  <main>
+    <h2>Available Jobs</h2>
+
+    <div class="filters">
+      <select id="roleFilter">
+        <option value="">All Roles</option>
+        <option value="Frontend Developer">Frontend Developer</option>
+        <option value="Backend Developer">Backend Developer</option>
+        <option value="Project Manager">Project Manager</option>
+        <option value="Sales Executive">Sales Executive</option>
+        <option value="Marketing Intern">Marketing Intern</option>
+        <option value="Graphic Designer">Graphic Designer</option>
+      </select>
+
+      <select id="typeFilter">
+        <option value="">All Job Types</option>
+        <option value="Full-time">Full-time</option>
+        <option value="Part-time">Part-time</option>
+        <option value="Internship">Internship</option>
+        <option value="Contract">Contract</option>
+      </select>
+
+      <select id="countryFilter">
+        <option value="">All Countries</option>
+        <option value="USA">USA</option>
+        <option value="India">India</option>
+        <option value="UK">UK</option>
+        <option value="Germany">Germany</option>
+        <option value="Canada">Canada</option>
+        <option value="Australia">Australia</option>
+      </select>
+
+      <select id="salaryFilter">
+        <option value="">Salary Range</option>
+        <option value="0-30000">Up to $30,000</option>
+        <option value="30001-60000">$30,001 - $60,000</option>
+        <option value="60001-100000">$60,001 - $100,000</option>
+        <option value="100001-9999999">Above $100,000</option>
+      </select>
+    </div>
+
+    <div class="job-listing" id="jobListing"></div>
+
+    <div id="applyStatus" style="margin-top: 1rem; font-weight: 600; color: #900c3f;"></div>
+  </main>
+
+  <footer>
+    &copy; 2025 RSTK Pro Job Portal. All rights reserved.
+  </footer>
+
+  <script>
+      const jobs = [
+  { id: 1, role: "Frontend Developer", type: "Full-time", salary: 55000, country: "USA", description: "Work with React, HTML, CSS to build user interfaces." },
+  { id: 2, role: "Graphic Designer", type: "Part-time", salary: 35000, country: "India", description: "Create visual concepts and designs for marketing materials." },
+  { id: 3, role: "Project Manager", type: "Full-time", salary: 90000, country: "UK", description: "Manage teams and ensure timely delivery of projects." },
+  { id: 4, role: "Sales Executive", type: "Contract", salary: 40000, country: "Germany", description: "Drive sales and customer acquisition." },
+  { id: 5, role: "Marketing Intern", type: "Internship", salary: 15000, country: "Canada", description: "Assist marketing team with campaigns and social media." },
+  { id: 6, role: "Backend Developer", type: "Full-time", salary: 75000, country: "Australia", description: "Build and maintain backend APIs and databases." },
+  { id: 7, role: "Data Scientist", type: "Full-time", salary: 120000, country: "USA", description: "Analyze data and create predictive models." },
+  { id: 8, role: "UI/UX Designer", type: "Contract", salary: 60000, country: "Netherlands", description: "Design user-friendly interfaces." },
+  { id: 9, role: "Cybersecurity Analyst", type: "Full-time", salary: 85000, country: "Singapore", description: "Monitor and secure IT systems." },
+  { id: 10, role: "Content Writer", type: "Part-time", salary: 25000, country: "India", description: "Write blog posts, articles, and marketing content." },
+
+  // Newly added (11 - 40)
+  { id: 11, role: "Cloud Engineer", type: "Full-time", salary: 95000, country: "USA", description: "Design and maintain cloud infrastructure." },
+  { id: 12, role: "Mobile App Developer", type: "Full-time", salary: 70000, country: "Canada", description: "Develop Android and iOS applications." },
+  { id: 13, role: "HR Specialist", type: "Contract", salary: 45000, country: "India", description: "Manage recruitment and employee relations." },
+  { id: 14, role: "AI Engineer", type: "Full-time", salary: 130000, country: "UK", description: "Build AI models and automation tools." },
+  { id: 15, role: "SEO Specialist", type: "Part-time", salary: 30000, country: "Germany", description: "Optimize websites for search engines." },
+  { id: 16, role: "Network Engineer", type: "Full-time", salary: 80000, country: "Australia", description: "Manage and maintain network systems." },
+  { id: 17, role: "Business Analyst", type: "Full-time", salary: 85000, country: "USA", description: "Analyze requirements and propose solutions." },
+  { id: 18, role: "Technical Writer", type: "Contract", salary: 50000, country: "Singapore", description: "Create manuals and technical documentation." },
+  { id: 19, role: "Database Administrator", type: "Full-time", salary: 88000, country: "Canada", description: "Maintain and optimize databases." },
+  { id: 20, role: "Customer Support", type: "Part-time", salary: 28000, country: "India", description: "Provide assistance to customers." },
+
+  { id: 21, role: "Product Manager", type: "Full-time", salary: 105000, country: "UK", description: "Oversee product lifecycle and strategy." },
+  { id: 22, role: "DevOps Engineer", type: "Full-time", salary: 115000, country: "USA", description: "Implement CI/CD pipelines and cloud automation." },
+  { id: 23, role: "Game Developer", type: "Full-time", salary: 65000, country: "Japan", description: "Create engaging video games." },
+  { id: 24, role: "Data Analyst", type: "Internship", salary: 20000, country: "India", description: "Analyze datasets and prepare reports." },
+  { id: 25, role: "Operations Manager", type: "Full-time", salary: 95000, country: "Germany", description: "Ensure smooth day-to-day operations." },
+  { id: 26, role: "System Administrator", type: "Contract", salary: 60000, country: "Australia", description: "Maintain IT infrastructure and servers." },
+  { id: 27, role: "Finance Analyst", type: "Full-time", salary: 75000, country: "Canada", description: "Analyze financial data and reports." },
+  { id: 28, role: "Research Scientist", type: "Full-time", salary: 125000, country: "USA", description: "Conduct research and publish findings." },
+  { id: 29, role: "Legal Advisor", type: "Contract", salary: 70000, country: "UK", description: "Provide legal support and compliance guidance." },
+  { id: 30, role: "IT Support Technician", type: "Part-time", salary: 32000, country: "India", description: "Provide technical support to staff." },
+
+  { id: 31, role: "Web Developer", type: "Full-time", salary: 68000, country: "USA", description: "Build and maintain websites." },
+  { id: 32, role: "AI Researcher", type: "Full-time", salary: 135000, country: "Canada", description: "Research cutting-edge AI technologies." },
+  { id: 33, role: "Electrical Engineer", type: "Full-time", salary: 78000, country: "Germany", description: "Design and maintain electrical systems." },
+  { id: 34, role: "Recruitment Intern", type: "Internship", salary: 18000, country: "India", description: "Assist in the hiring process." },
+  { id: 35, role: "Mechanical Engineer", type: "Full-time", salary: 82000, country: "UK", description: "Develop and maintain mechanical systems." },
+  { id: 36, role: "Digital Marketing Specialist", type: "Full-time", salary: 60000, country: "Singapore", description: "Plan and execute digital campaigns." },
+  { id: 37, role: "Animator", type: "Contract", salary: 55000, country: "Japan", description: "Create 2D and 3D animations." },
+  { id: 38, role: "Blockchain Developer", type: "Full-time", salary: 125000, country: "USA", description: "Develop blockchain-based applications." },
+  { id: 39, role: "Pharmaceutical Researcher", type: "Full-time", salary: 110000, country: "Switzerland", description: "Research and develop new drugs." },
+  { id: 40, role: "Virtual Assistant", type: "Part-time", salary: 22000, country: "India", description: "Assist remotely with admin tasks." },
+  { id: 41, role: "Civil Engineer", type: "Full-time", salary: 76000, country: "UAE", description: "Design and oversee construction projects." },
+  { id: 42, role: "Healthcare Assistant", type: "Part-time", salary: 30000, country: "India", description: "Support doctors and nurses in patient care." },
+  { id: 43, role: "Teacher", type: "Contract", salary: 42000, country: "UK", description: "Teach and guide students in academic subjects." },
+  { id: 44, role: "Event Coordinator", type: "Full-time", salary: 50000, country: "Canada", description: "Plan and manage corporate and social events." },
+  { id: 45, role: "Logistics Manager", type: "Full-time", salary: 88000, country: "Germany", description: "Oversee supply chain and logistics operations." },
+  { id: 46, role: "HR Manager", type: "Full-time", salary: 90000, country: "Australia", description: "Lead HR team and manage company policies." },
+  { id: 47, role: "Biotech Researcher", type: "Full-time", salary: 120000, country: "USA", description: "Conduct biotech experiments and develop solutions." },
+  { id: 48, role: "Fashion Designer", type: "Contract", salary: 65000, country: "Italy", description: "Design creative clothing and accessories." },
+  { id: 49, role: "Chef", type: "Full-time", salary: 55000, country: "France", description: "Prepare and manage dishes in fine dining restaurants." },
+  { id: 50, role: "Translator", type: "Part-time", salary: 35000, country: "Japan", description: "Translate documents and conversations across languages." }
+  ];
+
+
+
+    function formatSalary(salary) {
+      return "$" + salary.toLocaleString();
+    }
+
+    function renderJobs() {
+      const role = document.getElementById('roleFilter').value;
+      const type = document.getElementById('typeFilter').value;
+      const country = document.getElementById('countryFilter').value;
+      const salaryRange = document.getElementById('salaryFilter').value;
+
+      let filteredJobs = jobs.filter(job => {
+        let salaryCondition = true;
+        if (salaryRange) {
+          const [min, max] = salaryRange.split('-').map(Number);
+          salaryCondition = job.salary >= min && job.salary <= max;
+        }
+        return (
+          (role === "" || job.role === role) &&
+          (type === "" || job.type === type) &&
+          (country === "" || job.country === country) &&
+          salaryCondition
+        );
+      });
+
+      const container = document.getElementById('jobListing');
+      container.innerHTML = '';
+
+      if (filteredJobs.length === 0) {
+        container.innerHTML = "<p>No jobs found matching the criteria.</p>";
+        return;
+      }
+
+      filteredJobs.forEach(job => {
+        const jobCard = document.createElement('div');
+        jobCard.className = 'job-card';
+
+        jobCard.innerHTML = `
+          <div class="job-info">
+              <h3>${job.role} - ${job.type}</h3>
+              <p><strong>Country:</strong> ${job.country}</p>
+              <p><strong>Salary:</strong> ${formatSalary(job.salary)}</p>
+              <p>${job.description}</p>
+          </div>
+          <button class="apply-btn" onclick="applyJob(${job.id})">Apply</button>
+        `;
+
+        container.appendChild(jobCard);
+      });
+    }
+
+    async function applyJob(id) {
+      const job = jobs.find(j => j.id === id);
+      if (!job) return;
+
+      const userName = prompt("Enter your full name:");
+      if (!userName) {
+        alert("Name is required to apply.");
+        return;
+      }
+      const userEmail = prompt("Enter your email address:");
+      if (!userEmail) {
+        alert("Email is required to apply.");
+        return;
+      }
+
+      const templateParams = {
+        user_name: userName,
+        user_email: userEmail,
+        job_role: job.role,
+        job_type: job.type,
+        job_country: job.country,
+        job_salary: formatSalary(job.salary),
+        job_description: job.description,
+      };
+
+      try {
+        let response = await emailjs.send(
+          "service_imgoe2n",        // ✅ Your Service ID
+          "template_ori581g",       // ✅ Your Template ID
+          templateParams,
+          "UIUm-Tth2pzqCh36O"       // ✅ Your Public Key
+        );
+        console.log("SUCCESS:", response);
+        document.getElementById('applyStatus').textContent = `✅ Application sent successfully for ${job.role}!`;
+      } catch (error) {
+        console.error('EmailJS error:', error);
+        document.getElementById('applyStatus').textContent = '❌ Failed: ' + JSON.stringify(error);
+      }
+    }
+
+    document.getElementById('roleFilter').addEventListener('change', renderJobs);
+    document.getElementById('typeFilter').addEventListener('change', renderJobs);
+    document.getElementById('countryFilter').addEventListener('change', renderJobs);
+    document.getElementById('salaryFilter').addEventListener('change', renderJobs);
+
+    renderJobs();
+  </script>
+</body>
+</html>
